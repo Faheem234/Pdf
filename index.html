@@ -1,117 +1,1394 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free online PDF and image tools. Convert images and text to PDF, merge PDFs, compress PDFs and JPG images locally in your browser.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free PDF and image tools. Convert images and text to PDF, merge PDFs and compress PDF or JPG files in your browser.">
 <meta name="theme-color" content="#f7f8fc">
-<title>PDF Converter — Free PDF & Image Tools</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<title>PDF Converter - Free PDF & Image Tools</title>
+
+<!-- PDF libraries with backup CDN sources -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'"></script>
+
 <style>
-:root{--bg:#f7f8fc;--card:#fff;--ink:#182238;--muted:#6b7488;--line:#e5e9f1;--brand:#5758dc;--brand2:#4142bf;--soft:#f0f0ff;--green:#137653;--red:#c23d50;--shadow:0 16px 45px rgba(29,39,76,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
-header{min-height:70px;padding:12px max(4vw,20px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:850;letter-spacing:-.5px}.logo{width:37px;height:37px;border-radius:11px;background:linear-gradient(135deg,#7778f5,#4546c9);color:white;display:grid;place-items:center;font-size:12px;font-weight:900}.header-note{font-size:12px;color:var(--muted)}
-main{width:min(1120px,92%);margin:42px auto 65px}.hero{text-align:center;margin-bottom:30px}.pill{display:inline-block;padding:7px 12px;border:1px solid #ddddff;border-radius:99px;background:var(--soft);color:var(--brand2);font-size:11px;font-weight:800;letter-spacing:.4px}
-h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;line-height:1.1;margin:15px 0 10px}.hero p{max-width:650px;margin:auto;color:var(--muted);font-size:14px;line-height:1.7}
-.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:28px 0 20px}.tool{border:1px solid var(--line);background:#fff;border-radius:15px;padding:16px 10px;text-align:left;color:var(--ink);transition:.18s;min-height:102px}.tool:hover{transform:translateY(-2px);border-color:#b9baff}.tool.active{border-color:#aaaaff;background:#f7f7ff;box-shadow:0 5px 18px #5758dc12}.tool .ico{font-size:23px;margin-bottom:8px}.tool b{display:block;font-size:13px}.tool small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(245px,.75fr);gap:18px;align-items:start}.panel,.side{background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}.panel{padding:24px}.panel h2{font-size:20px;margin:0 0 6px}.desc{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}
-.drop{min-height:170px;border:2px dashed #c9caef;border-radius:15px;background:#fbfbff;display:grid;place-items:center;text-align:center;padding:22px;transition:.15s}.drop.drag{border-color:var(--brand);background:#f0f0ff}.upload{width:45px;height:45px;display:grid;place-items:center;border-radius:14px;background:var(--soft);color:var(--brand);font-size:23px;margin:0 auto 9px}.drop strong{font-size:14px}.drop p{font-size:11px;color:var(--muted);margin:6px 0 12px}
-.btn{border:0;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:800}.primary{background:var(--brand);color:#fff}.primary:hover{background:var(--brand2)}.secondary{background:#eef0f6;color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.field{display:block;font-size:12px;font-weight:800;margin:17px 0 7px}.input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:white;padding:11px 12px;color:var(--ink);outline:none}.input:focus,select:focus,textarea:focus{border-color:#a6a7f3;box-shadow:0 0 0 3px #eeeeff}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.filelist{display:grid;gap:8px;margin-top:13px}.file{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:11px;min-width:0}.thumb{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#f0f1f5;flex:none}.fileinfo{min-width:0;flex:1}.fileinfo b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fileinfo small{font-size:10px;color:var(--muted)}.actions{display:flex;gap:4px}.iconbtn{width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#586176}.iconbtn:disabled{opacity:.3}.iconbtn.remove:hover{color:var(--red)}
-.empty{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:11px}.privacy{margin-top:16px;padding:11px 12px;border-radius:10px;background:#effaf5;color:#326b57;font-size:11px;line-height:1.55}.privacy strong{color:#205d48}.warning{background:#fff8e8;color:#77551b}.generate{width:100%;margin-top:17px;padding:14px;font-size:13px}.status{min-height:20px;margin-top:9px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}.side{padding:19px;margin-bottom:13px;box-shadow:none}.side h3{font-size:14px;margin:0 0 12px}.side p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}.sideitem{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.sideitem:last-child{border:0}.available{color:var(--green);font-weight:800}
-.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}.preview-card{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}.preview-card img{width:100%;height:105px;object-fit:contain;background:#f5f6fa;border-radius:7px}.preview-card b{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}.preview-card small{font-size:10px;color:var(--muted)}
-[hidden]{display:none!important}footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.tools{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){header{min-height:62px}.header-note{display:none}main{margin-top:30px}.panel{padding:16px}.grid2{grid-template-columns:1fr}.tool{min-height:88px;padding:12px}}
+:root {
+ --bg:#f7f8fc;
+ --card:#fff;
+ --ink:#182238;
+ --muted:#6b7488;
+ --line:#e5e9f1;
+ --brand:#5758dc;
+ --soft:#f0f0ff;
+ --green:#137653;
+ --shadow:0 12px 35px #1d274c0c;
+}
+
+* {box-sizing:border-box}
+
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--ink);
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+
+button,input,select,textarea {font:inherit}
+
+button {
+ cursor:pointer;
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+}
+
+header {
+ padding:14px 5%;
+ background:white;
+ border-bottom:1px solid var(--line);
+ font-weight:850;
+ font-size:19px;
+}
+
+header span {
+ display:inline-grid;
+ place-items:center;
+ background:var(--brand);
+ color:white;
+ border-radius:10px;
+ width:38px;
+ height:38px;
+ margin-right:8px;
+ font-size:12px;
+}
+
+main {
+ width:min(1100px,92%);
+ margin:38px auto 60px;
+}
+
+.hero {
+ text-align:center;
+ margin-bottom:25px;
+}
+
+.pill {
+ display:inline-block;
+ background:var(--soft);
+ color:var(--brand);
+ padding:7px 12px;
+ border-radius:30px;
+ font-size:11px;
+ font-weight:800;
+}
+
+h1 {
+ font-size:clamp(30px,5vw,46px);
+ margin:14px 0 8px;
+ letter-spacing:-1px;
+}
+
+.hero p,.desc {
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.65;
+}
+
+.hero p {
+ max-width:650px;
+ margin:auto;
+}
+
+.tools {
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:10px;
+ margin:26px 0 18px;
+}
+
+.tool {
+ border:1px solid var(--line);
+ background:white;
+ border-radius:13px;
+ padding:14px 10px;
+ text-align:left;
+ min-height:90px;
+ color:var(--ink);
+}
+
+.tool.active {
+ border-color:#aaaaff;
+ background:#f7f7ff;
+ box-shadow:0 4px 15px #5758dc12;
+}
+
+.tool .ico {font-size:22px}
+
+.tool b {
+ display:block;
+ font-size:12px;
+ margin-top:5px;
+}
+
+.tool small {
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ margin-top:3px;
+}
+
+.layout {
+ display:grid;
+ grid-template-columns:minmax(0,1.7fr) minmax(220px,.7fr);
+ gap:16px;
+ align-items:start;
+}
+
+.panel,.side {
+ background:white;
+ border:1px solid var(--line);
+ border-radius:17px;
+ box-shadow:var(--shadow);
+}
+
+.panel {padding:22px}
+
+.panel h2 {
+ margin:0 0 5px;
+ font-size:20px;
+}
+
+.desc {margin:0 0 18px}
+
+.drop {
+ border:2px dashed #c9caef;
+ border-radius:14px;
+ background:#fbfbff;
+ text-align:center;
+ padding:22px 12px;
+ margin:12px 0;
+}
+
+.drop strong {font-size:14px}
+
+.drop p {
+ font-size:11px;
+ color:var(--muted);
+ margin:6px 0 12px;
+}
+
+.btn {
+ border:0;
+ border-radius:9px;
+ padding:11px 15px;
+ font-size:12px;
+ font-weight:800;
+ min-height:42px;
+}
+
+.primary {
+ background:var(--brand);
+ color:white;
+}
+
+.secondary {
+ background:#eef0f6;
+ color:var(--ink);
+}
+
+.generate {
+ width:100%;
+ margin-top:16px;
+}
+
+.field {
+ display:block;
+ font-size:12px;
+ font-weight:750;
+ margin:16px 0 7px;
+}
+
+.input,select,textarea {
+ width:100%;
+ border:1px solid var(--line);
+ border-radius:9px;
+ padding:11px;
+ background:white;
+ color:var(--ink);
+}
+
+.grid2 {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.filelist {
+ display:grid;
+ gap:7px;
+ margin:12px 0;
+}
+
+.file {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ padding:9px;
+ min-width:0;
+}
+
+.thumb {
+ width:48px;
+ height:48px;
+ object-fit:contain;
+ background:#f2f3f8;
+ border-radius:7px;
+}
+
+.fileinfo {
+ flex:1;
+ min-width:0;
+}
+
+.fileinfo b {
+ display:block;
+ font-size:12px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.fileinfo small {
+ font-size:10px;
+ color:var(--muted);
+}
+
+.actions {
+ display:flex;
+ gap:4px;
+}
+
+.iconbtn {
+ width:32px;
+ height:32px;
+ border:1px solid var(--line);
+ background:white;
+ border-radius:7px;
+}
+
+.empty {
+ border:1px dashed var(--line);
+ border-radius:9px;
+ padding:12px;
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+}
+
+.privacy {
+ margin-top:14px;
+ padding:11px;
+ border-radius:9px;
+ background:#effaf5;
+ color:#326b57;
+ font-size:11px;
+ line-height:1.5;
+}
+
+.warning {
+ background:#fff8e8;
+ color:#77551b;
+}
+
+.status {
+ min-height:20px;
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.5;
+ margin-top:9px;
+}
+
+.side {
+ padding:17px;
+ margin-bottom:12px;
+ box-shadow:none;
+}
+
+.side h3 {
+ font-size:14px;
+ margin:0 0 9px;
+}
+
+.side p,.sideitem {
+ font-size:11px;
+ color:var(--muted);
+ line-height:1.6;
+}
+
+.sideitem {
+ display:flex;
+ justify-content:space-between;
+ padding:7px 0;
+ border-bottom:1px solid var(--line);
+}
+
+.available {
+ color:var(--green);
+ font-weight:bold;
+}
+
+.preview-grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+ gap:9px;
+ margin-top:12px;
+}
+
+.preview-card {
+ border:1px solid var(--line);
+ padding:8px;
+ border-radius:9px;
+ min-width:0;
+}
+
+.preview-card img {
+ width:100%;
+ height:100px;
+ object-fit:contain;
+ background:#f5f6fa;
+}
+
+.preview-card b,.preview-card small {
+ display:block;
+ font-size:10px;
+ overflow-wrap:anywhere;
+}
+
+.preview-card small {color:var(--muted)}
+
+[hidden] {display:none!important}
+
+footer {
+ text-align:center;
+ border-top:1px solid var(--line);
+ padding:22px;
+ color:var(--muted);
+ font-size:11px;
+}
+
+@media(max-width:800px) {
+ .layout {grid-template-columns:1fr}
+ .tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:480px) {
+ main {margin-top:25px}
+ .panel {padding:15px}
+ .grid2 {grid-template-columns:1fr}
+ .tool {min-height:82px;padding:11px}
+ .tools {gap:8px}
+}
 </style>
 </head>
+
 <body>
-<header><div class="brand"><span class="logo">PDF</span> PDF Converter</div><div class="header-note">Free tools · No account required</div></header>
+
+<header>
+ <span>PDF</span>PDF Converter
+</header>
+
 <main>
-<section class="hero"><span class="pill">SIMPLE PDF & IMAGE TOOLKIT</span><h1>Make your files <span style="color:var(--brand)">work smarter.</span></h1><p>Convert, combine and compress documents and images in a few clicks. Your files are processed locally in your browser.</p></section>
+
+<section class="hero">
+ <span class="pill">SIMPLE PDF & IMAGE TOOLKIT</span>
+ <h1>Make your files <span style="color:var(--brand)">work smarter.</span></h1>
+ <p>Convert, combine and compress documents and images. Your files are processed locally in your browser.</p>
+</section>
+
 <nav class="tools" aria-label="Choose a tool">
-<button class="tool active" data-tool="image"><div class="ico">🖼️</div><b>Image to PDF</b><small>Convert images into PDF</small></button>
-<button class="tool" data-tool="text"><div class="ico">📝</div><b>Text to PDF</b><small>Convert typed text into PDF</small></button>
-<button class="tool" data-tool="merge"><div class="ico">📚</div><b>Merge PDF</b><small>Combine PDF files</small></button>
-<button class="tool" data-tool="pdfcompress"><div class="ico">🗜️</div><b>Compress PDF</b><small>Reduce PDF size</small></button>
-<button class="tool" data-tool="jpg"><div class="ico">📷</div><b>Compress JPG</b><small>Reduce image size</small></button>
+
+<button type="button" class="tool active" data-tool="image">
+ <div class="ico">🖼️</div>
+ <b>Image to PDF</b>
+ <small>Convert images into PDF</small>
+</button>
+
+<button type="button" class="tool" data-tool="text">
+ <div class="ico">📝</div>
+ <b>Text to PDF</b>
+ <small>Convert typed text</small>
+</button>
+
+<button type="button" class="tool" data-tool="merge">
+ <div class="ico">📚</div>
+ <b>Merge PDF</b>
+ <small>Combine PDF files</small>
+</button>
+
+<button type="button" class="tool" data-tool="pdfcompress">
+ <div class="ico">🗜️</div>
+ <b>Compress PDF</b>
+ <small>Reduce PDF size</small>
+</button>
+
+<button type="button" class="tool" data-tool="jpg">
+ <div class="ico">📷</div>
+ <b>Compress JPG</b>
+ <small>Reduce image size</small>
+</button>
+
 </nav>
-<section class="layout"><div>
+
+<section class="layout">
+<div>
+
+<!-- IMAGE TO PDF -->
 <div class="panel" id="imagePanel">
-<h2>Image to PDF</h2><p class="desc">Upload images, arrange their order and create a single PDF document.</p>
-<div class="drop" id="imageDrop"><div><div class="upload">＋</div><strong>Drag images here</strong><p>JPG, PNG or WebP · Maximum total size 20 MB</p><button class="btn secondary" id="imageChoose">Choose images</button><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></div></div>
-<div class="filelist" id="imageList"></div><div class="empty" id="imageEmpty">No images selected.</div>
-<label class="field" for="pdfText">Optional text to include as first page</label><textarea class="input" id="pdfText" rows="3" placeholder="Type or paste text..."></textarea>
-<div class="grid2"><div><label class="field" for="pageSize">Page size</label><select id="pageSize"><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label class="field" for="orientation">Orientation</label><select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div><div><label class="field" for="margin">Margins</label><select id="margin"><option value="5">Small</option><option value="10" selected>Normal</option><option value="20">Large</option></select></div><div><label class="field" for="imagePdfName">Filename</label><input class="input" id="imagePdfName" value="my-document"></div></div>
-<div class="privacy">🔒 <strong>Private processing.</strong> Images are processed in this browser and are not uploaded to our server.</div><button class="btn primary generate" id="imageGenerate">Create and Download PDF</button><div class="status" id="imageStatus" role="status"></div>
+<h2>Image to PDF</h2>
+<p class="desc">Upload images, arrange their order and create one PDF.</p>
+
+<div class="drop">
+ <strong>Choose images</strong>
+ <p>JPG, PNG or WebP · 20 MB total</p>
+ <button type="button" class="btn secondary" id="imageChoose">Select images</button>
+ <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
 </div>
+
+<div class="filelist" id="imageList"></div>
+<div class="empty" id="imageEmpty">No images selected.</div>
+
+<label class="field" for="pdfText">Optional first-page text</label>
+<textarea id="pdfText" class="input" rows="3" placeholder="Type or paste text..."></textarea>
+
+<div class="grid2">
+ <div>
+  <label class="field" for="pageSize">Page size</label>
+  <select id="pageSize">
+   <option value="a4">A4</option>
+   <option value="letter">Letter</option>
+  </select>
+ </div>
+ <div>
+  <label class="field" for="orientation">Orientation</label>
+  <select id="orientation">
+   <option value="portrait">Portrait</option>
+   <option value="landscape">Landscape</option>
+  </select>
+ </div>
+ <div>
+  <label class="field" for="margin">Margins</label>
+  <select id="margin">
+   <option value="5">Small</option>
+   <option value="10" selected>Normal</option>
+   <option value="20">Large</option>
+  </select>
+ </div>
+ <div>
+  <label class="field" for="imagePdfName">Filename</label>
+  <input class="input" id="imagePdfName" value="my-document">
+ </div>
+</div>
+
+<div class="privacy">🔒 Files are processed on your device and are not uploaded.</div>
+<button type="button" class="btn primary generate" id="imageGenerate">Create and Download PDF</button>
+<div class="status" id="imageStatus"></div>
+</div>
+
+<!-- TEXT TO PDF -->
 <div class="panel" id="textPanel" hidden>
-<h2>Text to PDF</h2><p class="desc">Type or paste your content below and turn it into a downloadable PDF document.</p>
-<label class="field" for="plainText">Your text</label><textarea class="input" id="plainText" rows="14" placeholder="Start typing or paste your text here..."></textarea>
-<div class="grid2"><div><label class="field" for="textPageSize">Page size</label><select id="textPageSize"><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label class="field" for="textOrientation">Orientation</label><select id="textOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div><div><label class="field" for="textFontSize">Font size</label><select id="textFontSize"><option value="10">Small · 10 pt</option><option value="12" selected>Normal · 12 pt</option><option value="14">Large · 14 pt</option><option value="16">Extra large · 16 pt</option></select></div><div><label class="field" for="textPdfName">Output filename</label><input class="input" id="textPdfName" value="my-text-document"></div></div>
-<div class="privacy">🔒 <strong>Private processing.</strong> Your text is converted into a PDF in your browser and is not uploaded to our server.</div><button class="btn primary generate" id="textGenerate">Convert Text and Download PDF</button><div class="status" id="textStatus" role="status"></div>
+<h2>Text to PDF</h2>
+<p class="desc">Type or paste text and create a PDF.</p>
+
+<label class="field" for="plainText">Your text</label>
+<textarea id="plainText" class="input" rows="12" placeholder="Start typing..."></textarea>
+
+<div class="grid2">
+ <div>
+  <label class="field" for="textPageSize">Page size</label>
+  <select id="textPageSize">
+   <option value="a4">A4</option>
+   <option value="letter">Letter</option>
+  </select>
+ </div>
+ <div>
+  <label class="field" for="textOrientation">Orientation</label>
+  <select id="textOrientation">
+   <option value="portrait">Portrait</option>
+   <option value="landscape">Landscape</option>
+  </select>
+ </div>
+ <div>
+  <label class="field" for="textFontSize">Font size</label>
+  <select id="textFontSize">
+   <option value="10">Small</option>
+   <option value="12" selected>Normal</option>
+   <option value="14">Large</option>
+   <option value="16">Extra large</option>
+  </select>
+ </div>
+ <div>
+  <label class="field" for="textPdfName">Filename</label>
+  <input class="input" id="textPdfName" value="my-text-document">
+ </div>
 </div>
+
+<button type="button" class="btn primary generate" id="textGenerate">Convert Text and Download PDF</button>
+<div class="status" id="textStatus"></div>
+</div>
+
+<!-- MERGE PDF -->
 <div class="panel" id="mergePanel" hidden>
-<h2>Merge PDF</h2><p class="desc">Combine two or more PDF files into one document. Use the arrows to set the final file order.</p>
-<div class="drop" id="mergeDrop"><div><div class="upload">＋</div><strong>Drop PDF files here</strong><p>PDF files only · Up to 100 MB per file</p><button class="btn secondary" id="mergeChoose">Choose PDF files</button><input id="mergeInput" type="file" accept="application/pdf,.pdf" multiple hidden></div></div>
-<div class="filelist" id="mergeList"></div><div class="empty" id="mergeEmpty">No PDF files selected.</div><label class="field" for="mergeName">Output filename</label><input class="input" id="mergeName" value="merged-document">
-<div class="privacy">🔒 <strong>Your PDFs stay on your device.</strong> Files are combined locally in your browser.</div><button class="btn primary generate" id="mergeBtn" disabled>Merge and Download PDFs</button><div class="status" id="mergeStatus" role="status"></div>
+<h2>Merge PDF</h2>
+<p class="desc">Combine two or more PDF files. You can change their order.</p>
+
+<div class="drop">
+ <strong>Select PDF files</strong>
+ <p>PDF only · Up to 100 MB per file</p>
+ <button type="button" class="btn secondary" id="mergeChoose">Choose PDF files</button>
+ <input id="mergeInput" type="file" accept="application/pdf,.pdf" multiple hidden>
 </div>
+
+<div class="filelist" id="mergeList"></div>
+<div class="empty" id="mergeEmpty">No PDF files selected.</div>
+
+<label class="field" for="mergeName">Output filename</label>
+<input class="input" id="mergeName" value="merged-document">
+
+<div class="privacy">Your PDFs stay on your device.</div>
+<button type="button" class="btn primary generate" id="mergeBtn" disabled>Merge and Download PDFs</button>
+<div class="status" id="mergeStatus"></div>
+</div>
+
+<!-- COMPRESS PDF -->
 <div class="panel" id="pdfcompressPanel" hidden>
-<h2>Compress PDF</h2><p class="desc">Reduce PDF size by rendering pages as optimized images. Select quality to balance file size and clarity.</p>
-<div class="drop" id="pdfDrop"><div><div class="upload">＋</div><strong>Drop one PDF here</strong><p>PDF only · Maximum input size 30 MB</p><button class="btn secondary" id="pdfChoose">Choose PDF</button><input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden></div></div>
-<div class="filelist" id="pdfFile"></div><label class="field" for="pdfQuality">Compression quality</label><select id="pdfQuality"><option value="small">Smallest file · lower quality</option><option value="balanced" selected>Balanced · recommended</option><option value="best">High quality · larger file</option></select>
-<label class="field" for="pdfCompressName">Output filename</label><input class="input" id="pdfCompressName" value="compressed-document">
-<div class="privacy warning">⚠️ This method rasterizes PDF pages. Text will no longer be selectable/searchable; links and forms may be lost. It may not make every PDF smaller. Password-protected PDFs are not supported.</div>
-<button class="btn primary generate" id="pdfCompressBtn" disabled>Compress and Download PDF</button><div class="status" id="pdfStatus" role="status"></div>
+<h2>Compress PDF</h2>
+<p class="desc">Reduce PDF size by rendering pages as optimized images.</p>
+
+<div class="drop">
+ <strong>Choose a PDF</strong>
+ <p>PDF only · Maximum input size 30 MB</p>
+ <button type="button" class="btn secondary" id="pdfChoose">Choose PDF</button>
+ <input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden>
 </div>
+
+<div class="filelist" id="pdfFile"></div>
+
+<label class="field" for="pdfQuality">Compression quality</label>
+<select id="pdfQuality">
+ <option value="small">Smallest file · lower quality</option>
+ <option value="balanced" selected>Balanced</option>
+ <option value="best">High quality · larger file</option>
+</select>
+
+<label class="field" for="pdfCompressName">Output filename</label>
+<input class="input" id="pdfCompressName" value="compressed-document">
+
+<div class="privacy warning">
+ This method rasterizes pages. Text will no longer be selectable/searchable; links and forms may be lost.
+</div>
+
+<button type="button" class="btn primary generate" id="pdfCompressBtn" disabled>Compress and Download PDF</button>
+<div class="status" id="pdfStatus"></div>
+</div>
+
+<!-- COMPRESS JPG -->
 <div class="panel" id="jpgPanel" hidden>
-<h2>Compress JPG Images</h2><p class="desc">Compress JPG/JPEG files while keeping their proportions. Preview the result and compare file sizes before downloading.</p>
-<div class="drop" id="jpgDrop"><div><div class="upload">＋</div><strong>Drop JPG images here</strong><p>JPG or JPEG · Multiple images supported · 20 MB total</p><button class="btn secondary" id="jpgChoose">Choose JPG images</button><input id="jpgInput" type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden></div></div>
-<div class="filelist" id="jpgList"></div><div class="empty" id="jpgEmpty">No JPG images selected.</div>
-<label class="field" for="jpgQuality">Image quality: <span id="jpgQualityLabel">88%</span></label><input id="jpgQuality" type="range" min="50" max="100" value="88" style="width:100%;accent-color:var(--brand)">
-<div class="grid2"><div><label class="field" for="jpgWidth">Maximum width (px)</label><input class="input" id="jpgWidth" type="number" min="100" max="12000" placeholder="Keep original"></div><div><label class="field" for="jpgHeight">Maximum height (px)</label><input class="input" id="jpgHeight" type="number" min="100" max="12000" placeholder="Keep original"></div></div>
-<label class="field" for="jpgPrefix">Filename suffix</label><input class="input" id="jpgPrefix" value="-compressed" maxlength="25">
-<div class="privacy">🔒 JPG images are compressed locally. The original image is never modified. Higher quality and unchanged dimensions help reduce visible blur. A smaller file is not guaranteed for every source image.</div>
-<button class="btn primary generate" id="jpgCompressBtn" disabled>Compress and Download JPGs</button><div class="status" id="jpgStatus" role="status"></div><div class="preview-grid" id="jpgPreview"></div>
+<h2>Compress JPG Images</h2>
+<p class="desc">Compress JPG/JPEG files and preview the result.</p>
+
+<div class="drop">
+ <strong>Choose JPG images</strong>
+ <p>JPG/JPEG · 20 MB total</p>
+ <button type="button" class="btn secondary" id="jpgChoose">Select JPG images</button>
+ <input id="jpgInput" type="file" accept="image/jpeg,.jpg,.jpeg" multiple hidden>
 </div>
+
+<div class="filelist" id="jpgList"></div>
+<div class="empty" id="jpgEmpty">No JPG images selected.</div>
+
+<label class="field" for="jpgQuality">Quality: <span id="jpgQualityLabel">88%</span></label>
+<input id="jpgQuality" type="range" min="50" max="100" value="88" style="width:100%">
+
+<div class="grid2">
+ <div>
+  <label class="field" for="jpgWidth">Maximum width (px)</label>
+  <input class="input" id="jpgWidth" type="number" min="100" placeholder="Keep original">
+ </div>
+ <div>
+  <label class="field" for="jpgHeight">Maximum height (px)</label>
+  <input class="input" id="jpgHeight" type="number" min="100" placeholder="Keep original">
+ </div>
 </div>
+
+<label class="field" for="jpgPrefix">Filename suffix</label>
+<input class="input" id="jpgPrefix" value="-compressed">
+
+<div class="privacy">Higher quality and unchanged dimensions help reduce visible blur. JPEG compression is lossy.</div>
+<button type="button" class="btn primary generate" id="jpgCompressBtn" disabled>Compress and Download JPGs</button>
+<div class="status" id="jpgStatus"></div>
+<div class="preview-grid" id="jpgPreview"></div>
+</div>
+
+</div>
+
 <aside>
-<div class="side"><h3>How it works</h3><p>1. Choose a tool.<br><br>2. Add your files and adjust the settings.<br><br>3. Process and download your result.</p></div>
-<div class="side"><h3>Available tools</h3><div class="sideitem"><span>Image to PDF</span><span class="available">Available</span></div><div class="sideitem"><span>Text to PDF</span><span class="available">Available</span></div><div class="sideitem"><span>Merge PDF</span><span class="available">Available</span></div><div class="sideitem"><span>Compress PDF</span><span class="available">Available</span></div><div class="sideitem"><span>Compress JPG</span><span class="available">Available</span></div></div>
-<div class="side"><h3>Privacy first</h3><p>No account required. Files are processed on your device. Avoid closing the tab while a task is running.</p></div>
-<div class="side"><h3>About PDF Converter</h3><p>A simple browser-based toolkit for everyday document and image tasks. No sign-up is required, and your files are not sent to a server by this page.</p></div>
-</aside></section></main>
+<div class="side">
+ <h3>How it works</h3>
+ <p>1. Choose a tool.<br><br>2. Select your files and settings.<br><br>3. Process and download your result.</p>
+</div>
+
+<div class="side">
+ <h3>Available tools</h3>
+ <div class="sideitem">Image to PDF <b class="available">Available</b></div>
+ <div class="sideitem">Text to PDF <b class="available">Available</b></div>
+ <div class="sideitem">Merge PDF <b class="available">Available</b></div>
+ <div class="sideitem">Compress PDF <b class="available">Available</b></div>
+ <div class="sideitem">Compress JPG <b class="available">Available</b></div>
+</div>
+
+<div class="side">
+ <h3>About PDF Converter</h3>
+ <p>A simple browser-based toolkit for everyday document and image tasks. No sign-up required.</p>
+</div>
+</aside>
+</section>
+</main>
+
 <footer>© <span id="year"></span> PDF Converter · Free tools for everyday files</footer>
+
 <script>
 (() => {
-"use strict";
-const $ = id => document.getElementById(id);
-const { jsPDF } = window.jspdf;
-const panels = {image:$("imagePanel"),text:$("textPanel"),merge:$("mergePanel"),pdfcompress:$("pdfcompressPanel"),jpg:$("jpgPanel")};
-document.querySelectorAll("[data-tool]").forEach(btn => btn.addEventListener("click", () => {
- const key=btn.dataset.tool;
- document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("active",b===btn));
- Object.entries(panels).forEach(([k,p])=>p.hidden=k!==key);
-}));
-$("year").textContent=new Date().getFullYear();
-if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const fmt=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(2)} MB`;
-const safeName=(s,fallback)=>((s||fallback).trim().replace(/\.[^.]+$/,"").replace(/[\\/:*?"<>|]/g,"-")||fallback);
-function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-function setBusy(button,busy,label){button.disabled=busy;button.dataset.label ||= button.textContent;button.textContent=busy?label:button.dataset.label}
-function readImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not read image: "+file.name))};img.src=url})}
-function canvasBlob(canvas,type="image/jpeg",quality=.9){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Image conversion failed. Try another image.")),type,quality))}
-function rowFile(file,meta,controls){const row=document.createElement("div");row.className="file";const info=document.createElement("div");info.className="fileinfo";const b=document.createElement("b");b.textContent=file.name;const sm=document.createElement("small");sm.textContent=meta;info.append(b,sm);row.append(info);if(controls){const act=document.createElement("div");act.className="actions";controls.forEach(c=>act.append(c));row.append(act)}return row}
-function action(text,title,fn,disabled=false,remove=false){const b=document.createElement("button");b.type="button";b.className="iconbtn"+(remove?" remove":"");b.textContent=text;b.title=title;b.setAttribute("aria-label",title);b.disabled=disabled;b.onclick=fn;return b}
-function dragSetup(zone,handler){["dragenter","dragover"].forEach(t=>$(zone).addEventListener(t,e=>{e.preventDefault();$(zone).classList.add("drag")}));["dragleave","drop"].forEach(t=>$(zone).addEventListener(t,e=>{e.preventDefault();$(zone).classList.remove("drag")}));$(zone).addEventListener("drop",e=>handler([...e.dataTransfer.files]))}
-function bindPicker(button,input,handler){$(button).onclick=()=>$(input).click();$(input).addEventListener("change",e=>{handler([...e.target.files]);e.target.value=""})}
+'use strict';
 
+const $ = id => document.getElementById(id);
+
+const panels = {
+ image:$('imagePanel'),
+ text:$('textPanel'),
+ merge:$('mergePanel'),
+ pdfcompress:$('pdfcompressPanel'),
+ jpg:$('jpgPanel')
+};
+
+// MOBILE-FRIENDLY TOOL NAVIGATION
+// Delegated click handling works for touchscreens and dynamically rendered buttons.
+document.addEventListener('click', e => {
+ const tab=e.target.closest('button[data-tool]');
+ if(!tab) return;
+
+ e.preventDefault();
+
+ const key=tab.dataset.tool;
+
+ document.querySelectorAll('button[data-tool]').forEach(b=>{
+  b.classList.toggle('active',b===tab);
+ });
+
+ Object.entries(panels).forEach(([k,p])=>{
+  if(p) p.hidden=k!==key;
+ });
+});
+
+$('year').textContent=new Date().getFullYear();
+
+const fmt=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(2)} MB`;
+
+const safeName=(s,d)=>
+ ((s||d).trim().replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'-')||d);
+
+function busy(b,on,label) {
+ if(on) {
+  b.dataset.oldText=b.textContent;
+  b.disabled=true;
+  b.textContent=label;
+ } else {
+  b.disabled=false;
+  b.textContent=b.dataset.oldText||b.textContent;
+ }
+}
+
+function save(blob,name) {
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download=name;
+ a.style.display='none';
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+// MOBILE FILE PICKER HANDLING
+function choose(btn,input,fn) {
+ $(btn).addEventListener('click',e=>{
+  e.preventDefault();
+  $(input).click();
+ });
+
+ $(input).addEventListener('change',e=>{
+  fn(Array.from(e.target.files||[]));
+  e.target.value='';
+ });
+}
+
+function fileRow(f,meta,buttons=[]) {
+ const r=document.createElement('div');
+ r.className='file';
+
+ const info=document.createElement('div');
+ info.className='fileinfo';
+
+ const b=document.createElement('b');
+ b.textContent=f.name;
+
+ const sm=document.createElement('small');
+ sm.textContent=meta;
+
+ info.append(b,sm);
+ r.append(info);
+
+ if(buttons.length) {
+  const a=document.createElement('div');
+  a.className='actions';
+  buttons.forEach(x=>a.append(x));
+  r.append(a);
+ }
+
+ return r;
+}
+
+function action(label,title,fn,disabled=false) {
+ const b=document.createElement('button');
+
+ b.type='button';
+ b.className='iconbtn';
+ b.textContent=label;
+ b.title=title;
+ b.setAttribute('aria-label',title);
+ b.disabled=disabled;
+ b.addEventListener('click',fn);
+
+ return b;
+}
+
+function imageFromFile(file) {
+ return new Promise((resolve,reject)=>{
+  const u=URL.createObjectURL(file);
+  const im=new Image();
+
+  im.onload=()=>{
+   URL.revokeObjectURL(u);
+   resolve(im);
+  };
+
+  im.onerror=()=>{
+   URL.revokeObjectURL(u);
+   reject(Error('Could not open '+file.name));
+  };
+
+  im.src=u;
+ });
+}
+
+function canvasBlob(c,q) {
+ return new Promise((resolve,reject)=>{
+  c.toBlob(b=>{
+   b?resolve(b):reject(Error('Could not create image.'));
+  },'image/jpeg',q);
+ });
+}
+
+function requirePDF() {
+ if(!window.jspdf?.jsPDF) {
+  throw Error('PDF library did not load. Check your internet connection and refresh the page.');
+ }
+ return window.jspdf.jsPDF;
+}
+
+// =================================
 // IMAGE TO PDF
+// =================================
+
 let images=[];
-function addImages(files){for(const f of files){if(!["image/jpeg","image/png","image/webp"].includes(f.type)){ $("imageStatus").textContent=`${f.name}: unsupported image type.`;continue}if(images.reduce((s,x)=>s+x.file.size,0)+f.size>20*1048576){$("imageStatus").textContent="Total image size limit is 20 MB.";break}images.push({file:f,url:URL.createObjectURL(f)})}renderImages()}
-function renderImages(){$("imageList").replaceChildren();$("imageEmpty").hidden=images.length>0;images.forEach((x,i)=>{const r=document.createElement("div");r.className="file";const im=document.createElement("img");im.className="thumb";im.src=x.url;im.alt="Image preview";const info=document.createElement("div");info.className="fileinfo";const b=document.createElement("b");b.textContent=x.file.name;const sm=document.createElement("small");sm.textContent=`${fmt(x.file.size)} · 
+
+function renderImages() {
+ const list=$('imageList');
+ list.replaceChildren();
+
+ $('imageEmpty').hidden=images.length>0;
+
+ images.forEach((x,i)=>{
+  const r=document.createElement('div');
+  r.className='file';
+
+  const im=document.createElement('img');
+  im.className='thumb';
+  im.src=x.url;
+  im.alt='Selected image';
+
+  const info=document.createElement('div');
+  info.className='fileinfo';
+
+  const b=document.createElement('b');
+  b.textContent=x.file.name;
+
+  const sm=document.createElement('small');
+  sm.textContent=`${fmt(x.file.size)} · Image ${i+1}`;
+
+  info.append(b,sm);
+
+  const actions=document.createElement('div');
+  actions.className='actions';
+
+  actions.append(
+   action('↑','Move up',()=>{
+    [images[i-1],images[i]]=[images[i],images[i-1]];
+    renderImages();
+   },i===0),
+
+   action('↓','Move down',()=>{
+    [images[i+1],images[i]]=[images[i],images[i+1]];
+    renderImages();
+   },i===images.length-1),
+
+   action('×','Remove',()=>{
+    URL.revokeObjectURL(x.url);
+    images.splice(i,1);
+    renderImages();
+   })
+  );
+
+  r.append(im,info,actions);
+  list.append(r);
+ });
+}
+
+choose('imageChoose','imageInput',files=>{
+ for(const f of files) {
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)) continue;
+
+  if(images.reduce((n,x)=>n+x.file.size,0)+f.size>20*1048576) {
+   $('imageStatus').textContent='Maximum total image size is 20 MB.';
+   break;
+  }
+
+  images.push({
+   file:f,
+   url:URL.createObjectURL(f)
+  });
+ }
+
+ renderImages();
+});
+
+$('imageGenerate').addEventListener('click',async()=>{
+ const b=$('imageGenerate');
+
+ if(!images.length) {
+  $('imageStatus').textContent='Please select at least one image.';
+  return;
+ }
+
+ busy(b,true,'Creating PDF…');
+
+ try {
+  const jsPDF=requirePDF();
+
+  const pdf=new jsPDF({
+   orientation:$('orientation').value,
+   unit:'mm',
+   format:$('pageSize').value,
+   compress:true
+  });
+
+  const pw=pdf.internal.pageSize.getWidth();
+  const ph=pdf.internal.pageSize.getHeight();
+  const m=+$('margin').value;
+  const cover=$('pdfText').value.trim();
+
+  if(cover) {
+   pdf.setFontSize(12);
+   let y=m+5;
+
+   for(const line of pdf.splitTextToSize(cover,pw-2*m)) {
+    if(y>ph-m) {
+     pdf.addPage();
+     y=m+5;
+    }
+
+    pdf.text(line,m,y);
+    y+=7;
+   }
+  }
+
+  for(let i=0;i<images.length;i++) {
+   const im=await imageFromFile(images[i].file);
+
+   if(cover||i>0) pdf.addPage();
+
+   const ratio=Math.min(
+    (pw-2*m)/im.width,
+    (ph-2*m)/im.height
+   );
+
+   const w=im.width*ratio;
+   const h=im.height*ratio;
+
+   const type=images[i].file.type==='image/png'
+    ?'PNG'
+    :images[i].file.type==='image/webp'
+     ?'WEBP'
+     :'JPEG';
+
+   pdf.addImage(
+    images[i].url,
+    type,
+    (pw-w)/2,
+    (ph-h)/2,
+    w,
+    h,
+    undefined,
+    'FAST'
+   );
+  }
+
+  pdf.save(safeName($('imagePdfName').value,'my-document')+'.pdf');
+
+  $('imageStatus').textContent='PDF created successfully.';
+
+ } catch(e) {
+  console.error(e);
+  $('imageStatus').textContent=e.message||'Could not create PDF.';
+ } finally {
+  busy(b,false);
+ }
+});
+
+// =================================
+// TEXT TO PDF
+// =================================
+
+$('textGenerate').addEventListener('click',()=>{
+ const text=$('plainText').value;
+
+ if(!text.trim()) {
+  $('textStatus').textContent='Please enter some text first.';
+  return;
+ }
+
+ const b=$('textGenerate');
+ busy(b,true,'Creating PDF…');
+
+ try {
+  const jsPDF=requirePDF();
+
+  const pdf=new jsPDF({
+   orientation:$('textOrientation').value,
+   unit:'mm',
+   format:$('textPageSize').value,
+   compress:true
+  });
+
+  const pw=pdf.internal.pageSize.getWidth();
+  const ph=pdf.internal.pageSize.getHeight();
+  const m=20;
+  const fs=+$('textFontSize').value;
+  const lineH=fs*.42+2;
+
+  pdf.setFontSize(fs);
+
+  let y=m;
+
+  for(const para of text.replace(/\r/g,'').split('\n')) {
+   if(!para.trim()) {
+    y+=lineH;
+    continue;
+   }
+
+   for(const line of pdf.splitTextToSize(para,pw-2*m)) {
+    if(y>ph-m) {
+     pdf.addPage();
+     y=m;
+    }
+
+    pdf.text(line,m,y);
+    y+=lineH;
+   }
+
+   y+=lineH*.4;
+  }
+
+  pdf.save(safeName($('textPdfName').value,'my-text-document')+'.pdf');
+
+  $('textStatus').textContent='PDF created successfully.';
+
+ } catch(e) {
+  console.error(e);
+  $('textStatus').textContent=e.message||'Could not create PDF.';
+ } finally {
+  busy(b,false);
+ }
+});
+
+// =================================
+// MERGE PDF
+// =================================
+
+let mergeFiles=[];
+
+function renderMerge() {
+ $('mergeList').replaceChildren();
+
+ $('mergeEmpty').hidden=mergeFiles.length>0;
+ $('mergeBtn').disabled=mergeFiles.length<2;
+
+ mergeFiles.forEach((f,i)=>{
+  $('mergeList').append(
+   fileRow(f,fmt(f.size),[
+    action('↑','Move up',()=>{
+     [mergeFiles[i-1],mergeFiles[i]]=[mergeFiles[i],mergeFiles[i-1]];
+     renderMerge();
+    },i===0),
+
+    action('↓','Move down',()=>{
+     [mergeFiles[i+1],mergeFiles[i]]=[mergeFiles[i],mergeFiles[i+1]];
+     renderMerge();
+    },i===mergeFiles.length-1),
+
+    action('×','Remove',()=>{
+     mergeFiles.splice(i,1);
+     renderMerge();
+    })
+   ])
+  );
+ });
+}
+
+choose('mergeChoose','mergeInput',files=>{
+ for(const f of files) {
+  if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf')) continue;
+
+  if(f.size>100*1048576) {
+   $('mergeStatus').textContent=f.name+' is larger than 100 MB.';
+   continue;
+  }
+
+  mergeFiles.push(f);
+ }
+
+ renderMerge();
+});
+
+$('mergeBtn').addEventListener('click',async()=>{
+ const b=$('mergeBtn');
+
+ if(mergeFiles.length<2) return;
+
+ busy(b,true,'Merging…');
+
+ try {
+  if(!window.PDFLib) {
+   throw Error('PDF merge library did not load. Refresh and try again.');
+  }
+
+  const out=await PDFLib.PDFDocument.create();
+
+  for(const f of mergeFiles) {
+   const doc=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+
+   const pages=await out.copyPages(
+    doc,
+    doc.getPageIndices()
+   );
+
+   pages.forEach(p=>out.addPage(p));
+  }
+
+  const bytes=await out.save();
+
+  save(
+   new Blob([bytes],{type:'application/pdf'}),
+   safeName($('mergeName').value,'merged-document')+'.pdf'
+  );
+
+  $('mergeStatus').textContent='PDF files merged successfully.';
+
+ } catch(e) {
+  console.error(e);
+  $('mergeStatus').textContent=e.message||'Could not merge these PDFs.';
+ } finally {
+  busy(b,false);
+ }
+});
+
+// =================================
+// COMPRESS PDF
+// =================================
+
+let pdfFile=null;
+
+choose('pdfChoose','pdfInput',files=>{
+ const f=files[0];
+
+ if(!f) return;
+
+ if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf')) {
+  $('pdfStatus').textContent='Please select a PDF.';
+  return;
+ }
+
+ if(f.size>30*1048576) {
+  $('pdfStatus').textContent='Maximum PDF size is 30 MB.';
+  return;
+ }
+
+ pdfFile=f;
+
+ $('pdfFile').replaceChildren(
+  fileRow(f,fmt(f.size))
+ );
+
+ $('pdfCompressBtn').disabled=false;
+ $('pdfStatus').textContent='';
+});
+
+$('pdfCompressBtn').addEventListener('click',async()=>{
+ const b=$('pdfCompressBtn');
+
+ if(!pdfFile) return;
+
+ busy(b,true,'Compressing…');
+
+ try {
+  const jsPDF=requirePDF();
+
+  if(!window.pdfjsLib) {
+   throw Error('PDF reader library did not load. Refresh and try again.');
+  }
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc=
+   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+  const q=$('pdfQuality').value;
+
+  const scale=q==='small'?1.1:q==='best'?1.8:1.4;
+  const jpeg=q==='small'?.48:q==='best'?.82:.68;
+
+  const src=await pdfjsLib.getDocument({
+   data:await pdfFile.arrayBuffer()
+  }).promise;
+
+  const out=new jsPDF({
+   unit:'pt',
+   compress:true
+  });
+
+  for(let n=1;n<=src.numPages;n++) {
+   const page=await src.getPage(n);
+   const vp=page.getViewport({scale});
+
+   const c=document.createElement('canvas');
+   const ctx=c.getContext('2d',{alpha:false});
+
+   c.width=Math.ceil(vp.width);
+   c.height=Math.ceil(vp.height);
+
+   await page.render({
+    canvasContext:ctx,
+    viewport:vp
+   }).promise;
+
+   const data=c.toDataURL('image/jpeg',jpeg);
+
+   if(n>1) {
+    out.addPage([vp.width,vp.height]);
+   }
+
+   out.internal.pageSize.setWidth(vp.width);
+   out.internal.pageSize.setHeight(vp.height);
+
+   out.addImage(
+    data,
+    'JPEG',
+    0,
+    0,
+    vp.width,
+    vp.height,
+    undefined,
+    'FAST'
+   );
+
+   c.width=c.height=1;
+
+   $('pdfStatus').textContent=
+    `Processing page ${n} of ${src.numPages}…`;
+  }
+
+  const blob=out.output('blob');
+
+  save(
+   blob,
+   safeName($('pdfCompressName').value,'compressed-document')+'.pdf'
+  );
+
+  $('pdfStatus').textContent=
+   `Done · Original ${fmt(pdfFile.size)} · New ${fmt(blob.size)}`;
+
+ } catch(e) {
+  console.error(e);
+  $('pdfStatus').textContent=e.message||'Could not compress this PDF.';
+ } finally {
+  busy(b,false);
+ }
+});
+
+// =================================
+// COMPRESS JPG
+// =================================
+
+let jpgFiles=[];
+
+function renderJpg() {
+ $('jpgList').replaceChildren();
+
+ $('jpgEmpty').hidden=jpgFiles.length>0;
+ $('jpgCompressBtn').disabled=!jpgFiles.length;
+
+ jpgFiles.forEach((f,i)=>{
+  $('jpgList').append(
+   fileRow(f,fmt(f.size),[
+    action('×','Remove',()=>{
+     jpgFiles.splice(i,1);
+     renderJpg();
+    })
+   ])
+  );
+ });
+}
+
+choose('jpgChoose','jpgInput',files=>{
+ for(const f of files) {
+  if(f.type!=='image/jpeg'&&!/\.jpe?g$/i.test(f.name)) continue;
+
+  if(jpgFiles.reduce((n,x)=>n+x.size,0)+f.size>20*1048576) {
+   $('jpgStatus').textContent='Total JPG size limit is 20 MB.';
+   break;
+  }
+
+  if(!jpgFiles.some(x=>x.name===f.name&&x.size===f.size)) {
+   jpgFiles.push(f);
+  }
+ }
+
+ renderJpg();
+});
+
+$('jpgQuality').addEventListener('input',()=>{
+ $('jpgQualityLabel').textContent=$('jpgQuality').value+'%';
+});
+
+$('jpgCompressBtn').addEventListener('click',async()=>{
+ const b=$('jpgCompressBtn');
+
+ if(!jpgFiles.length) return;
+
+ busy(b,true,'Compressing…');
+ $('jpgPreview').replaceChildren();
+
+ try {
+  const quality=+$('jpgQuality').value/100;
+  const maxW=+$('jpgWidth').value||0;
+  const maxH=+$('jpgHeight').value||0;
+  const suffix=$('jpgPrefix').value||'-compressed';
+
+  for(let i=0;i<jpgFiles.length;i++) {
+   const f=jpgFiles[i];
+   const im=await imageFromFile(f);
+
+   let scale=1;
+
+   if(maxW&&im.width>maxW) {
+    scale=Math.min(scale,maxW/im.width);
+   }
+
+   if(maxH&&im.height>maxH) {
+    scale=Math.min(scale,maxH/im.height);
+   }
+
+   const w=Math.max(1,Math.round(im.width*scale));
+   const h=Math.max(1,Math.round(im.height*scale));
+
+   const c=document.createElement('canvas');
+
+   c.width=w;
+   c.height=h;
+
+   const ctx=c.getContext('2d',{alpha:false});
+
+   ctx.fillStyle='#fff';
+   ctx.fillRect(0,0,w,h);
+
+   ctx.imageSmoothingEnabled=true;
+   ctx.imageSmoothingQuality='high';
+
+   ctx.drawImage(im,0,0,w,h);
+
+   const blob=await canvasBlob(c,quality);
+
+   const name=
+    f.name.replace(/\.jpe?g$/i,'')+
+    suffix+'.jpg';
+
+   const url=URL.createObjectURL(blob);
+
+   const card=document.createElement('div');
+   card.className='preview-card';
+
+   const preview=document.createElement('img');
+   preview.src=url;
+   preview.alt='Compressed preview';
+
+   const title=document.createElement('b');
+   title.textContent=name;
+
+   const detail=document.createElement('small');
+
+   const diff=(1-blob.size/f.size)*100;
+
+   detail.textContent=
+    `${w}×${h} · ${fmt(f.size)} → ${fmt(blob.size)} · ${diff.toFixed(1)}% change`;
+
+   card.append(preview,title,detail);
+   $('jpgPreview').append(card);
+
+   save(blob,name);
+
+   c.width=c.height=1;
+
+   $('jpgStatus').textContent=
+    `Processed ${i+1} of ${jpgFiles.length} image(s)…`;
+  }
+
+  $('jpgStatus').textContent=
+   'Compression complete. Check your Downloads folder.';
+
+ } catch(e) {
+  console.error(e);
+  $('jpgStatus').textContent=e.message||'Could not compress image.';
+ } finally {
+  busy(b,false);
+ }
+});
+
+})();
+</script>
+
+</body>
+</html>
